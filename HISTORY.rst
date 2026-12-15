@@ -8,9 +8,9 @@ History
 * Replace Pyppeteer with Playwright and its managed Chromium.
 * Require Python 3.11 or newer; install Chromium with
   ``python -m playwright install chromium``.
-* Preserve the synchronous ``vd()`` entry point and asynchronous
-  ``VisualDiff.compare()``; add ``compare()`` and ``difference()`` aliases
-  for the historically documented module-level names.
+* Make ``compare()`` the canonical synchronous entry point. Preserve
+  ``vd()`` and ``difference()`` as deprecated compatibility entry points;
+  both emit ``DeprecationWarning``. Retain asynchronous ``VisualDiff.compare()``.
 * Provide explicit browser cleanup via ``close()``.
 * Existing reference screenshots may need regeneration because browser
   rendering has changed. Review differences before accepting new baselines.

@@ -1,26 +1,46 @@
+from pathlib import Path
+import warnings
+
+import pytest
+
 import visualdiff
-
-
-def test_public_aliases():
-    assert visualdiff.compare is visualdiff.vd
-    assert visualdiff.difference is visualdiff.vd
-    assert visualdiff.close == visualdiff.vd.close
 
 
 def test_public_version():
     assert visualdiff.__version__ == '1.0.0'
 
 
-def test_aliases_preserve_relative_master_path(monkeypatch):
-    from pathlib import Path
+def test_legacy_browser_access():
+    assert visualdiff.vd.vd is visualdiff.compare.vd
 
+
+@pytest.mark.parametrize('name', ['compare', 'vd', 'difference'])
+@pytest.mark.parametrize('master_path', [None, 'master.png'])
+def test_public_entry_points(monkeypatch, name, master_path):
     calls = []
 
     async def compare(url, master_path, **kwargs):
-        calls.append(master_path)
+        calls.append((master_path, kwargs))
         return None
 
-    monkeypatch.setattr(visualdiff.vd.vd, 'compare', compare)
-    for entry_point in (visualdiff.vd, visualdiff.compare, visualdiff.difference):
-        assert entry_point('https://example.com', 'master.png') is None
-    assert calls == [Path(__file__).resolve().parent / 'master.png'] * 3
+    monkeypatch.setattr(visualdiff.compare.vd, 'compare', compare)
+    entry_point = getattr(visualdiff, name)
+    url = 'https://example.com'
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter('always', DeprecationWarning)
+        assert entry_point(url, master_path, width=320) is None
+    own_warnings = [w for w in caught if 'visualdiff.compare() instead' in str(w.message)]
+    if name == 'compare':
+        assert not own_warnings
+    else:
+        assert len(own_warnings) == 1
+        assert own_warnings[0].category is DeprecationWarning
+        assert Path(own_warnings[0].filename).resolve() == Path(__file__).resolve()
+    expected = master_path or 'visualdiff_masters/https___example_com.png'
+    assert calls[0][0] == Path(__file__).resolve().parent / expected
+    assert calls[0][1]['width'] == 320
+
+
+def test_deprecation_metadata():
+    assert visualdiff.difference.__deprecated__
+    assert visualdiff.vd.__call__.__deprecated__

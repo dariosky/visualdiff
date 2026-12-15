@@ -14,4 +14,5 @@ To use visualdiff in a project::
         visualdiff.close()
 
 The original ``visualdiff.vd`` and the documented ``visualdiff.difference``
-are aliases of ``visualdiff.compare``.
+remain available as deprecated compatibility entry points. Use
+``visualdiff.compare`` instead.

@@ -17,7 +17,7 @@ Installation
 Usage
 -----
 
-Create your tests calling ``visualdiff.compare(url)`` (or the existing ``visualdiff.vd(url)`` alias), this will drive a
+Create your tests calling ``visualdiff.compare(url)``, this will drive a
 headless Chrome session rendering the desired URL and comparing the
 resulting image with an expected one.
 
@@ -43,9 +43,10 @@ Upgrading from 0.3.x
 --------------------
 
 Version 1.0.0 requires Python 3.11+ and replaces Pyppeteer with Playwright.
-The existing synchronous ``vd()`` and asynchronous ``VisualDiff.compare()``
-remain available. The historically documented ``compare()`` and
-``difference()`` names are aliases of ``vd()``.
+Use ``visualdiff.compare()`` for synchronous comparisons. The legacy ``vd()``
+and ``difference()`` names remain callable but emit a ``DeprecationWarning``
+since 1.0.0. The asynchronous ``VisualDiff.compare()`` remains supported.
+No removal version has been scheduled.
 Install Chromium as shown above and review reference screenshots before
 regenerating them. Common interception methods are supported, but
 Pyppeteer-specific objects, exceptions and internals may differ.

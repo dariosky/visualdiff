@@ -1,9 +1,9 @@
 import logging
 
-from visualdiff import vd
+from visualdiff import compare, close
 
 if __name__ == '__main__':
     logging.basicConfig()
     logging.getLogger('visualdiff').setLevel(logging.DEBUG)
 
-    assert not vd('http://example.com')
+    assert not compare('http://example.com')

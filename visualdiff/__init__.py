@@ -2,6 +2,8 @@ import asyncio
 from pathlib import Path
 from typing import Union
 
+from typing_extensions import deprecated
+
 from visualdiff.core import VisualDiff
 from visualdiff.paths import absolute_master_path
 from visualdiff.version import __version__
@@ -61,7 +63,35 @@ class DiffHelper():
             asyncio.get_event_loop().run_until_complete(self.vd.close())
 
 
-vd = DiffHelper()
-# Aliases for the names historically documented in the README.
-compare = difference = vd
-close = vd.close
+compare = DiffHelper()
+close = compare.close
+
+
+class _LegacyVD:
+    """Preserve the callable object and its existing browser attributes."""
+
+    @property
+    def vd(self):
+        return compare.vd
+
+    @vd.setter
+    def vd(self, value):
+        compare.vd = value
+
+    def close(self):
+        return compare.close()
+
+    @deprecated("visualdiff.vd() is deprecated since 1.0.0; use visualdiff.compare() instead.")
+    def __call__(self, url, master_path=None, *args, **kwargs):
+        # Account for the deprecation wrapper when resolving the caller's path.
+        master_path = absolute_master_path(url, master_path, callers_ago=3)
+        return compare(url, master_path, *args, **kwargs)
+
+
+vd = _LegacyVD()
+
+
+@deprecated("visualdiff.difference() is deprecated since 1.0.0; use visualdiff.compare() instead.")
+def difference(url, master_path=None, *args, **kwargs):
+    master_path = absolute_master_path(url, master_path, callers_ago=3)
+    return compare(url, master_path, *args, **kwargs)

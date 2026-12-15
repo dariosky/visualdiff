@@ -3,14 +3,14 @@ import pytest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 
-from visualdiff import vd
+from visualdiff import compare, close
 from visualdiff.core import VisualDiff
 
 
 @pytest.fixture(autouse=True)
 def close_browser():
     yield
-    vd.close()
+    close()
 
 
 def page(color):
@@ -19,24 +19,24 @@ def page(color):
 
 def test_baseline_and_difference(tmp_path):
     master = tmp_path / 'master.png'
-    assert vd(page('red'), master) is None
+    assert compare(page('red'), master) is None
     assert master.is_file()
-    assert vd(page('red'), master, master_should_exist=True) is None
-    assert vd(page('blue'), master, save_differences=True)
+    assert compare(page('red'), master, master_should_exist=True) is None
+    assert compare(page('blue'), master, save_differences=True)
     assert (tmp_path / 'master.diff.png').is_file()
 
 
 def test_viewport(tmp_path):
     master = tmp_path / 'master.png'
-    vd(page('red'), master, width=320, height=240)
+    compare(page('red'), master, width=320, height=240)
     with Image.open(master) as image:
         assert image.size == (320, 240)
-    assert vd(page('red'), master, width=640, height=480)
+    assert compare(page('red'), master, width=640, height=480)
 
 
 def test_missing_baseline(tmp_path):
     with pytest.raises(Exception, match='Missing master file'):
-        vd(page('red'), tmp_path / 'missing.png', master_should_exist=True)
+        compare(page('red'), tmp_path / 'missing.png', master_should_exist=True)
 
 
 def test_pixel_comparison(tmp_path):
@@ -81,7 +81,7 @@ def test_interceptor_and_cookies(tmp_path, local_site):
         seen.append(request.url)
         await request.continue_()
 
-    vd(url, tmp_path / 'master.png', request_handler_func=intercept,
+    compare(url, tmp_path / 'master.png', request_handler_func=intercept,
        cookies=[dict(name='test_cookie', value='YES', url=url)])
     assert url in seen
     assert any('test_cookie=YES' in cookie for cookie in received)
@@ -95,8 +95,8 @@ def test_interceptor_can_abort_and_respond(tmp_path, local_site):
                                'body': '<html><body style="background:red"></body></html>'})
 
     master = tmp_path / 'master.png'
-    vd(url, master, request_handler_func=respond)
-    assert vd(page('red'), master) is None
+    compare(url, master, request_handler_func=respond)
+    assert compare(page('red'), master) is None
     assert not received
 
     async def abort(request):
@@ -104,4 +104,4 @@ def test_interceptor_can_abort_and_respond(tmp_path, local_site):
 
     from playwright.async_api import Error
     with pytest.raises(Error, match='ERR_FAILED'):
-        vd(url, master, request_handler_func=abort)
+        compare(url, master, request_handler_func=abort)

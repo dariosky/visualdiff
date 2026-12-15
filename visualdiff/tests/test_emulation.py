@@ -1,5 +1,5 @@
 from PIL import Image
-from visualdiff import vd
+from visualdiff import compare, close
 
 iphone_description = {
     'name': 'iPhone 5',
@@ -21,9 +21,9 @@ class TestEmulation:
     def test_iphone5(self, tmp_path):
         master = tmp_path / 'mobile.png'
         try:
-            assert vd('data:text/html,<html><body>Mobile</body></html>',
+            assert compare('data:text/html,<html><body>Mobile</body></html>',
                       master, emulate=iphone_description) is None
             with Image.open(master) as image:
                 assert image.size == (640, 1136)
         finally:
-            vd.close()
+            close()

@@ -4,7 +4,7 @@ Visual diff tests for Python
 Automate chrome browser render diffs for website testing
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Featuring Puppeteer, headless Chrome and Python image diffing
+Featuring Playwright, headless Chromium and Python image diffing
 
 Installation
 ------------
@@ -12,11 +12,12 @@ Installation
 .. code:: bash
 
     pip install visualdiff
+    python -m playwright install chromium
 
 Usage
 -----
 
-Create your tests calling ``visualdiff.vd(url)``, this will drive a
+Create your tests calling ``visualdiff.compare(url)`` (or the existing ``visualdiff.vd(url)`` alias), this will drive a
 headless Chrome session rendering the desired URL and comparing the
 resulting image with an expected one.
 
@@ -31,9 +32,23 @@ Examples
 
 .. code:: python
 
-    import visualdiff as vd
+    import visualdiff
 
-    assert not vd.vd('https://example.com')
+    try:
+        assert not visualdiff.compare('https://example.com')
+    finally:
+        visualdiff.close()
+
+Upgrading from 0.3.x
+--------------------
+
+Version 1.0.0 requires Python 3.11+ and replaces Pyppeteer with Playwright.
+The existing synchronous ``vd()`` and asynchronous ``VisualDiff.compare()``
+remain available. The historically documented ``compare()`` and
+``difference()`` names are aliases of ``vd()``.
+Install Chromium as shown above and review reference screenshots before
+regenerating them. Common interception methods are supported, but
+Pyppeteer-specific objects, exceptions and internals may differ.
 
 Credits:
 --------

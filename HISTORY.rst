@@ -2,6 +2,22 @@
 History
 =======
 
+1.0.0 (unreleased)
+------------------
+
+* Replace Pyppeteer with Playwright and its managed Chromium.
+* Require Python 3.11 or newer; install Chromium with
+  ``python -m playwright install chromium``.
+* Preserve the synchronous ``vd()`` entry point and asynchronous
+  ``VisualDiff.compare()``; add ``compare()`` and ``difference()`` aliases
+  for the historically documented module-level names.
+* Provide explicit browser cleanup via ``close()``.
+* Existing reference screenshots may need regeneration because browser
+  rendering has changed. Review differences before accepting new baselines.
+* Common request callback operations are supported by an adapter, but
+  Pyppeteer-specific internals, browser objects and exception types may differ.
+* Modernize packaging, CI and dependency maintenance.
+
 0.3.0 (2018-05-12)
 ------------------
 

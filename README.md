@@ -14,7 +14,7 @@ python -m playwright install chromium
 
 ## Usage
 
-Create your tests calling `visualdiff.vd(url)`, this
+Create your tests calling `visualdiff.compare(url)` (or the existing `visualdiff.vd(url)` alias), this
 will drive a headless Chrome session rendering the desired URL
 and comparing the resulting image with an expected one.
 
@@ -27,10 +27,26 @@ examples
 ## Examples
 
 ```python
-import visualdiff as vd
+import visualdiff
 
-assert not vd.vd('https://example.com')
+try:
+    assert not visualdiff.compare('https://example.com')
+finally:
+    visualdiff.close()
 ```
+
+## Upgrading from 0.3.x
+
+Version 1.0.0 requires Python 3.11+ and uses Playwright instead of Pyppeteer.
+The existing synchronous `vd()` and asynchronous `VisualDiff.compare()`
+remain available. The previously documented module-level `compare()` and
+`difference()` now work as aliases of `vd()`.
+
+Install Chromium using the command above. Review existing reference images
+before regenerating them: the new browser can render pages differently.
+Common interception methods (`continue_()`, `abort()`, `respond()`) are
+supported, but Pyppeteer-specific objects, exceptions and undocumented
+internals are not guaranteed compatible.
 
 ## Development
 
@@ -46,7 +62,7 @@ python -m twine check dist/*
 
 Set `VISUALDIFF_CHROME_EXECUTABLE` to an installed Chrome executable to use
 a locally maintained browser instead of Playwright's managed Chromium.
-Call `vd.vd.close()` when finished with a synchronous browser session.
+Call `visualdiff.close()` (or `visualdiff.vd.close()`) when finished with a synchronous browser session.
 For asynchronous code use `VisualDiff.compare()` and await `VisualDiff.close()`.
 
 ## Credits:

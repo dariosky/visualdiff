@@ -4,6 +4,7 @@ from typing import Union
 
 from visualdiff.core import VisualDiff
 from visualdiff.paths import absolute_master_path
+from visualdiff.version import __version__
 
 
 class DiffHelper():
@@ -61,3 +62,6 @@ class DiffHelper():
 
 
 vd = DiffHelper()
+# Aliases for the names historically documented in the README.
+compare = difference = vd
+close = vd.close

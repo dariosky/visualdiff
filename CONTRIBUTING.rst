@@ -115,9 +115,18 @@ $ python -m pytest visualdiff/tests/test_visual_diff.py
 Deploying
 ---------
 
-Build and check release artifacts after updating the version and HISTORY.rst::
+Every push to master runs CI. If the version in visualdiff/version.py is
+newer than the published releases, the workflow builds, validates and
+publishes it to PyPI using Trusted Publishing. Existing versions are skipped.
+
+To release, update visualdiff/version.py, the version in setup.cfg and
+HISTORY.rst in a pull request, then merge after CI passes. No tag or GitHub
+release is required. Protect master and restrict the pypi environment to
+master; remove required deployment reviewers only if unattended publishing
+is desired. A failed publish may be retried using the workflow's manual
+trigger on master.
+
+For local build validation only::
 
     python -m build
-    python -m twine check dist/*
-
-Upload explicitly after reviewing the artifacts. Automated publishing is not yet configured.
+    python -m twine check --strict dist/*

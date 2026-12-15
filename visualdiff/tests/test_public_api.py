@@ -7,7 +7,8 @@ import visualdiff
 
 
 def test_public_version():
-    assert visualdiff.__version__ == '1.0.0'
+    from visualdiff.version import __version__
+    assert visualdiff.__version__ == __version__
 
 
 def test_legacy_browser_access():

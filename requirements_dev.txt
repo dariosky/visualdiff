@@ -1,10 +1,10 @@
 pytest>=8
 coverage>=7
-flake8>=7
-tox>=4
-Sphinx>=7
-watchdog>=4
-build>=1
+flake8>=7.5.0
+tox>=4.68.3
+Sphinx>=9.0.4
+watchdog>=7.1.1
+build>=1.6.1
 twine>=6
-bump-my-version>=0.28
+bump-my-version>=1.8.7
 myst-parser>=3

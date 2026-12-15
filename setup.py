@@ -18,7 +18,7 @@ def get_version(path):
 
 
 version = get_version('visualdiff/version.py')
-requirements = ['Pillow>=11.3', 'playwright>=1.43,<2', 'typing_extensions>=4.9']
+requirements = (Path(__file__).parent / 'requirements' / 'requirements.txt').read_text(encoding='utf-8').splitlines()
 
 setup(
     author="Dario Varotto",

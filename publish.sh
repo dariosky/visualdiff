@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-pandoc --from=markdown --to=rst README.md -o README.rst
-make docs
-
-rm dist/*
-python setup.py sdist
-# ** to install: **
-# pip install -e .
-
-#twine upload dist/*
+python -m build
+python -m twine check dist/*
+# Upload explicitly after reviewing the artifacts:
+# python -m twine upload dist/*

@@ -13,11 +13,11 @@ pip install visualdiff
 
 ## Usage
 
-Create your tests calling `visualdiff.compare(url)`, this
+Create your tests calling `visualdiff.vd(url)`, this
 will drive a headless Chrome session rendering the desired URL
 and comparing the resulting image with an expected one.
 
-The expectation are stored by default in a `visualdiff` subfolder of the
+The expectation are stored by default in a `visualdiff_masters` subfolder of the
 current calling test script.
 
 There are several additional options you can use, we'll see them in the
@@ -28,8 +28,24 @@ examples
 ```python
 import visualdiff as vd
 
-assert not vd.difference('https://example.com')
+assert not vd.vd('https://example.com')
 ```
+
+## Development
+
+Python 3.11 or newer is required for the development branch.
+
+```bash
+python -m pip install -e . -r requirements_dev.txt
+python -m pytest
+python -m build
+python -m twine check dist/*
+```
+
+Set `VISUALDIFF_CHROME_EXECUTABLE` to an installed Chrome executable to use
+a locally maintained browser instead of Pyppeteer's bundled Chromium.
+Call `vd.vd.close()` when finished with a synchronous browser session.
+For asynchronous code use `VisualDiff.compare()` and await `VisualDiff.close()`.
 
 ## Credits:
 

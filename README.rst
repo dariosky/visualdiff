@@ -16,11 +16,11 @@ Installation
 Usage
 -----
 
-Create your tests calling ``visualdiff.compare(url)``, this will drive a
+Create your tests calling ``visualdiff.vd(url)``, this will drive a
 headless Chrome session rendering the desired URL and comparing the
 resulting image with an expected one.
 
-The expectation are stored by default in a ``visualdiff`` subfolder of
+The expectation are stored by default in a ``visualdiff_masters`` subfolder of
 the current calling test script.
 
 There are several additional options you can use, we'll see them in the
@@ -33,7 +33,7 @@ Examples
 
     import visualdiff as vd
 
-    assert not vd.difference('https://example.com')
+    assert not vd.vd('https://example.com')
 
 Credits:
 --------

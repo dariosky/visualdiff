@@ -58,13 +58,17 @@ python -m pip install -e . -r requirements_dev.txt
 python -m playwright install chromium
 python -m pytest
 python -m build
-python -m twine check dist/*
+python -m twine check --strict dist/*
 ```
 
 Set `VISUALDIFF_CHROME_EXECUTABLE` to an installed Chrome executable to use
 a locally maintained browser instead of Playwright's managed Chromium.
 Call `visualdiff.close()` when finished with a synchronous browser session.
 For asynchronous code use `VisualDiff.compare()` and await `VisualDiff.close()`.
+
+## Changelog
+
+See the [release history](https://github.com/dariosky/visualdiff/blob/master/HISTORY.rst).
 
 ## Credits:
 

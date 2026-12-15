@@ -6,11 +6,7 @@ from pathlib import Path
 
 from setuptools import setup, find_packages
 
-with open('README.rst') as readme_file:
-    readme = readme_file.read()
-
-with open('HISTORY.rst') as history_file:
-    history = history_file.read()
+readme = Path(__file__).with_name('README.md').read_text(encoding='utf-8')
 
 
 def get_version(path):
@@ -30,7 +26,6 @@ setup(
     classifiers=[
         'Development Status :: 4 - Beta',
         'Intended Audience :: Developers',
-        'License :: OSI Approved :: MIT License',
         'Natural Language :: English',
         'Programming Language :: Python :: 3.11',
         'Programming Language :: Python :: 3.12',
@@ -38,8 +33,9 @@ setup(
     ],
     description="Automate chrome browser render diffs for website testing",
     install_requires=requirements,
-    license="MIT license",
-    long_description=readme + '\n\n' + history,
+    license="MIT",
+    long_description=readme,
+    long_description_content_type='text/markdown',
     include_package_data=True,
     keywords='visualdiff',
     name='visualdiff',

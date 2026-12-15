@@ -101,7 +101,7 @@ Before you submit a pull request, check that it meets these guidelines:
 1. The pull request should include tests.
 2. If the pull request adds functionality, the docs should be updated. Put
    your new functionality into a function with a docstring, and add the
-   feature to the list in README.rst.
+   feature to the list in README.md.
 3. The pull request should pass GitHub Actions on Python 3.11, 3.12 and 3.13.
 
 Tips
@@ -115,9 +115,12 @@ $ python -m pytest visualdiff/tests/test_visual_diff.py
 Deploying
 ---------
 
-Every push to master runs CI. If the version in visualdiff/version.py is
-newer than the published releases, the workflow builds, validates and
-publishes it to PyPI using Trusted Publishing. Existing versions are skipped.
+Every pull request and push to master runs the same reusable CI workflow:
+Python tests, a distribution build, strict Twine checks and an installed-wheel
+smoke test. The validated wheel and source archive are uploaded as artifacts.
+On master, if the version in visualdiff/version.py is newer than the published
+releases, the publishing job downloads those exact artifacts and publishes
+using Trusted Publishing. Existing versions are skipped.
 
 To release, update visualdiff/version.py, the version in setup.cfg and
 HISTORY.rst in a pull request, then merge after CI passes. No tag or GitHub

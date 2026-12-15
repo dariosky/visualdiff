@@ -68,7 +68,7 @@ Ready to contribute? Here's how to set up `visualdiff` for local development.
 
     $ mkvirtualenv visualdiff
     $ cd visualdiff/
-    $ python setup.py develop
+    $ python -m pip install -e . -r requirements_dev.txt
 
 4. Create a branch for local development::
 
@@ -79,8 +79,8 @@ Ready to contribute? Here's how to set up `visualdiff` for local development.
 5. When you're done making changes, check that your changes pass flake8 and the
    tests, including testing other Python versions with tox::
 
-    $ flake8 visualdiff tests
-    $ python setup.py test or py.test
+    $ flake8 visualdiff
+    $ python -m pytest
     $ tox
 
    To get flake8 and tox, just pip install them into your virtualenv.
@@ -102,27 +102,31 @@ Before you submit a pull request, check that it meets these guidelines:
 2. If the pull request adds functionality, the docs should be updated. Put
    your new functionality into a function with a docstring, and add the
    feature to the list in README.rst.
-3. The pull request should work for Python 2.7, 3.4, 3.5 and 3.6, and for PyPy. Check
-   https://travis-ci.org/dariosky/visualdiff/pull_requests
-   and make sure that the tests pass for all supported Python versions.
+3. The pull request should pass GitHub Actions on Python 3.11, 3.12 and 3.13.
 
 Tips
 ----
 
 To run a subset of tests::
 
-$ py.test tests.test_visualdiff
+$ python -m pytest visualdiff/tests/test_visual_diff.py
 
 
 Deploying
 ---------
 
-A reminder for the maintainers on how to deploy.
-Make sure all your changes are committed (including an entry in HISTORY.rst).
-Then run::
+Every push to master runs CI. If the version in visualdiff/version.py is
+newer than the published releases, the workflow builds, validates and
+publishes it to PyPI using Trusted Publishing. Existing versions are skipped.
 
-$ bumpversion patch # possible: major / minor / patch
-$ git push
-$ git push --tags
+To release, update visualdiff/version.py, the version in setup.cfg and
+HISTORY.rst in a pull request, then merge after CI passes. No tag or GitHub
+release is required. Protect master and restrict the pypi environment to
+master; remove required deployment reviewers only if unattended publishing
+is desired. A failed publish may be retried using the workflow's manual
+trigger on master.
 
-Travis will then deploy to PyPI if tests pass.
+For local build validation only::
+
+    python -m build
+    python -m twine check --strict dist/*

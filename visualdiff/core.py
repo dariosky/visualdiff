@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 import logging
 import os
 import shutil
@@ -6,26 +7,74 @@ import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageColor
-from pyppeteer.launcher import launch
+from playwright.async_api import async_playwright
 
 logger = logging.getLogger('visualdiff.core')
+
+
+class InterceptedRequest:
+    """Compatibility wrapper for the existing Pyppeteer-style callbacks."""
+
+    def __init__(self, route):
+        self._route = route
+        self._request = route.request
+
+    @property
+    def url(self):
+        return self._request.url
+
+    @property
+    def method(self):
+        return self._request.method
+
+    @property
+    def headers(self):
+        return self._request.headers
+
+    @property
+    def postData(self):
+        return self._request.post_data
+
+    @property
+    def resourceType(self):
+        return self._request.resource_type
+
+    async def continue_(self, overrides=None):
+        options = dict(overrides or {})
+        if 'postData' in options:
+            options['post_data'] = options.pop('postData')
+        await self._route.continue_(**options)
+
+    async def abort(self, errorCode='failed'):
+        await self._route.abort(errorCode)
+
+    async def respond(self, response):
+        options = dict(response)
+        if 'contentType' in options:
+            options['content_type'] = options.pop('contentType')
+        await self._route.fulfill(**options)
 
 
 class VisualDiff:
     def __init__(self) -> None:
         super().__init__()
         self.browser = None
-        if 'CI' in os.environ:
-            # when in Travis CI, go in no-sandbox mode
-            #  see https://github.com/miyakogi/pyppeteer/issues/60
-            logger.warning("Continuous integration mode, using no-sandbox")
-            self.browser_kwargs = {'args': ['--no-sandbox']}
-        else:
-            self.browser_kwargs = {}
+        self._playwright = None
+        self._context = None
+        self.browser_kwargs = {}
+        executable = os.environ.get('VISUALDIFF_CHROME_EXECUTABLE')
+        if executable:
+            self.browser_kwargs['executable_path'] = executable
 
     async def get_browser(self):
         if self.browser is None:
-            self.browser = await launch(**self.browser_kwargs)
+            self._playwright = await async_playwright().start()
+            try:
+                self.browser = await self._playwright.chromium.launch(**self.browser_kwargs)
+                self._context = await self.browser.new_context(viewport={'width': 800, 'height': 600})
+            except BaseException:
+                await self.close()
+                raise
 
     async def get_screenshot(self, url: str,
                              request_handler_func=None,
@@ -34,29 +83,60 @@ class VisualDiff:
                              emulate=None,
                              **kwargs) -> Path:
         await self.get_browser()
-        page = await self.browser.newPage()
-
-        if request_handler_func:
-            await page.setRequestInterception(True)
-            page.on('request', request_handler_func)
-
-        if width or height:
-            change_viewport = dict(width=width, height=height)
-            await page.setViewport(change_viewport)
+        context = self._context
         if emulate:
-            await page.emulate(emulate)
-        options = kwargs
-        await page.goto(url, options)
-        # disable CSS animations
-        await page.addStyleTag(dict(content='*{transition: none !important}'))
-        await asyncio.sleep(sleep_delay)  # seconds delay for JS animations
+            viewport = emulate.get('viewport', {})
+            options = {
+                'viewport': {'width': viewport.get('width', 800),
+                             'height': viewport.get('height', 600)},
+                'device_scale_factor': viewport.get('deviceScaleFactor', 1),
+                'is_mobile': viewport.get('isMobile', False),
+                'has_touch': viewport.get('hasTouch', False),
+            }
+            if emulate.get('userAgent'):
+                options['user_agent'] = emulate['userAgent']
+            context = await self.browser.new_context(**options)
+            await context.add_cookies(await self._context.cookies())
+        page = await context.new_page()
 
-        temp_file = tempfile.NamedTemporaryFile(prefix='visualdiff_',
-                                                suffix='.png', delete=False)
-        await page.screenshot({'path': temp_file.name,
-                               'type': 'png'})
-        logger.debug(f"saved in {temp_file.name}")
-        return Path(temp_file.name)
+        temp_path = None
+        try:
+            if request_handler_func:
+                async def handle_request(route):
+                    result = request_handler_func(InterceptedRequest(route))
+                    if inspect.isawaitable(result):
+                        await result
+                await page.route('**/*', handle_request)
+
+            if width is not None or height is not None:
+                viewport = dict(page.viewport_size)
+                if width is not None:
+                    viewport['width'] = width
+                if height is not None:
+                    viewport['height'] = height
+                await page.set_viewport_size(viewport)
+            if 'waitUntil' in kwargs:
+                wait_until = kwargs.pop('waitUntil')
+                kwargs['wait_until'] = {'networkidle0': 'networkidle',
+                                        'networkidle2': 'networkidle'}.get(wait_until, wait_until)
+            await page.goto(url, **kwargs)
+            await page.add_style_tag(content='*{transition: none !important}')
+            await asyncio.sleep(sleep_delay)
+
+            with tempfile.NamedTemporaryFile(prefix='visualdiff_',
+                                             suffix='.png', delete=False) as temp:
+                temp_path = Path(temp.name)
+            await page.screenshot(path=str(temp_path), type='png')
+            logger.debug("saved in %s", temp_path)
+            return temp_path
+        except BaseException:
+            if temp_path is not None:
+                temp_path.unlink(missing_ok=True)
+            raise
+        finally:
+            await page.close()
+            if emulate:
+                await context.close()
 
     @staticmethod
     def image_compare(a: Path, b: Path):
@@ -64,6 +144,9 @@ class VisualDiff:
             with Image.open(b) as imgb:
                 # remove the alpha layer
                 imga, imgb = map(lambda img: img.convert('RGB'), [imga, imgb])
+                if imga.size != imgb.size:
+                    return (0, 0, max(imga.width, imgb.width),
+                            max(imga.height, imgb.height))
                 diff = ImageChops.difference(imga, imgb)
                 box = diff.getbbox()
                 return box
@@ -94,8 +177,6 @@ class VisualDiff:
                 # ensure folder exists
                 master_path.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy(screenshot, master_path)
-        except Exception:
-            raise
         finally:
             os.unlink(str(screenshot))  # ensure that no temp files are left
         return differences
@@ -104,29 +185,35 @@ class VisualDiff:
     def save_diff(screenshot, differences, master_path):
         name, ext = os.path.splitext(master_path)
         differences_path = name + ".diff" + ext
-        diffimg = Image.open(screenshot)
-        dr = ImageDraw.Draw(diffimg)
-        dr.rectangle(differences, outline=ImageColor.getrgb('red'))
-        diffimg.save(differences_path)
+        with Image.open(screenshot) as diffimg:
+            dr = ImageDraw.Draw(diffimg)
+            dr.rectangle(differences, outline=ImageColor.getrgb('red'))
+            diffimg.save(differences_path)
 
         logger.warning(
             "Copied screenshot with differences to %s" % differences_path
         )
 
-    def __del__(self):
-        if self.browser:
-            self.browser.close()
+    async def close(self):
+        try:
+            if self.browser is not None:
+                await self.browser.close()
+        finally:
             self.browser = None
+            self._context = None
+            if self._playwright is not None:
+                await self._playwright.stop()
+                self._playwright = None
 
     async def set_cookies(self, cookies):
         await self.get_browser()
-        page = await self.browser.newPage()
         for cookie in cookies:
             if cookie.get('value'):
-                await page.setCookie(
-                    cookie
-                )
+                await self._context.add_cookies([cookie])
             else:
-                await page.deleteCookie(
-                    cookie
-                )
+                from urllib.parse import urlparse
+                domain = cookie.get('domain') or urlparse(cookie.get('url', '')).hostname
+                if not domain:
+                    raise ValueError('Cookie deletion requires a domain or URL')
+                await self._context.clear_cookies(name=cookie['name'], domain=domain,
+                                                  path=cookie.get('path'))

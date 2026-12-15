@@ -4,11 +4,18 @@ updates:
     directory: /
     schedule:
       interval: monthly
-  - package-ecosystem: pip
-    directory: /requirements
-    schedule:
-      interval: monthly
+    versioning-strategy: increase-if-necessary
+    groups:
+      python-updates:
+        applies-to: version-updates
+        patterns:
+          - "*"
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    groups:
+      actions-updates:
+        applies-to: version-updates
+        patterns:
+          - "*"

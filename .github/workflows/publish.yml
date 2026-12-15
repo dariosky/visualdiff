@@ -18,7 +18,7 @@ jobs:
 
   build:
     needs: test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       publish: ${{ steps.version.outputs.publish }}
       version: ${{ steps.version.outputs.version }}
@@ -70,7 +70,7 @@ jobs:
   publish:
     needs: build
     if: github.ref == 'refs/heads/master' && needs.build.outputs.publish == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: pypi
       url: https://pypi.org/project/visualdiff/${{ needs.build.outputs.version }}/

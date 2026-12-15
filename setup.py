@@ -30,7 +30,6 @@ setup(
     classifiers=[
         'Development Status :: 4 - Beta',
         'Intended Audience :: Developers',
-        'License :: OSI Approved :: MIT License',
         'Natural Language :: English',
         'Programming Language :: Python :: 3.11',
         'Programming Language :: Python :: 3.12',
@@ -38,8 +37,9 @@ setup(
     ],
     description="Automate chrome browser render diffs for website testing",
     install_requires=requirements,
-    license="MIT license",
+    license="MIT",
     long_description=readme + '\n\n' + history,
+    long_description_content_type='text/x-rst',
     include_package_data=True,
     keywords='visualdiff',
     name='visualdiff',

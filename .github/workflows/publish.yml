@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - run: python -m pip install build twine packaging
+      - run: python -m pip install packaging
       - name: Check version on PyPI
         id: version
         run: |
@@ -56,16 +56,6 @@ jobs:
               print(f"publish={str(publish).lower()}", file=out)
               print(f"version={version}", file=out)
           PY
-      - if: steps.version.outputs.publish == 'true'
-        run: |
-          python -m build
-          python -m twine check --strict dist/*
-      - if: steps.version.outputs.publish == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: distributions
-          path: dist/
-          if-no-files-found: error
 
   publish:
     needs: build

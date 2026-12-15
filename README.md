@@ -58,7 +58,7 @@ python -m pip install -e . -r requirements_dev.txt
 python -m playwright install chromium
 python -m pytest
 python -m build
-python -m twine check dist/*
+python -m twine check --strict dist/*
 ```
 
 Set `VISUALDIFF_CHROME_EXECUTABLE` to an installed Chrome executable to use

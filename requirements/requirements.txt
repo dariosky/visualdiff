@@ -1,2 +1,2 @@
 Pillow>=11.3
-pyppeteer>=2,<3
+playwright>=1.43,<2

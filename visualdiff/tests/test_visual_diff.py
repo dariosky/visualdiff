@@ -85,3 +85,23 @@ def test_interceptor_and_cookies(tmp_path, local_site):
        cookies=[dict(name='test_cookie', value='YES', url=url)])
     assert url in seen
     assert any('test_cookie=YES' in cookie for cookie in received)
+
+
+def test_interceptor_can_abort_and_respond(tmp_path, local_site):
+    url, received = local_site
+
+    async def respond(request):
+        await request.respond({'status': 200, 'contentType': 'text/html',
+                               'body': '<html><body style="background:red"></body></html>'})
+
+    master = tmp_path / 'master.png'
+    vd(url, master, request_handler_func=respond)
+    assert vd(page('red'), master) is None
+    assert not received
+
+    async def abort(request):
+        await request.abort()
+
+    from playwright.async_api import Error
+    with pytest.raises(Error, match='ERR_FAILED'):
+        vd(url, master, request_handler_func=abort)

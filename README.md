@@ -3,12 +3,13 @@ Visual diff tests for Python
 
 ### Automate chrome browser render diffs for website testing
 
-Featuring Puppeteer, headless Chrome and  Python image diffing
+Featuring Playwright, headless Chromium and  Python image diffing
 
 ## Installation
 
 ```bash
 pip install visualdiff
+python -m playwright install chromium
 ```
 
 ## Usage
@@ -37,13 +38,14 @@ Python 3.11 or newer is required for the development branch.
 
 ```bash
 python -m pip install -e . -r requirements_dev.txt
+python -m playwright install chromium
 python -m pytest
 python -m build
 python -m twine check dist/*
 ```
 
 Set `VISUALDIFF_CHROME_EXECUTABLE` to an installed Chrome executable to use
-a locally maintained browser instead of Pyppeteer's bundled Chromium.
+a locally maintained browser instead of Playwright's managed Chromium.
 Call `vd.vd.close()` when finished with a synchronous browser session.
 For asynchronous code use `VisualDiff.compare()` and await `VisualDiff.close()`.
 

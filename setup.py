@@ -22,7 +22,7 @@ def get_version(path):
 
 
 version = get_version('visualdiff/version.py')
-requirements = ['Pillow>=11.3', 'pyppeteer>=2,<3']
+requirements = ['Pillow>=11.3', 'playwright>=1.43,<2']
 
 setup(
     author="Dario Varotto",

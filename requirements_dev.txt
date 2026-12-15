@@ -7,3 +7,4 @@ watchdog>=4
 build>=1
 twine>=6
 bump-my-version>=0.28
+myst-parser>=3

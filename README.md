@@ -66,6 +66,10 @@ a locally maintained browser instead of Playwright's managed Chromium.
 Call `visualdiff.close()` when finished with a synchronous browser session.
 For asynchronous code use `VisualDiff.compare()` and await `VisualDiff.close()`.
 
+## Changelog
+
+See the [release history](https://github.com/dariosky/visualdiff/blob/master/HISTORY.rst).
+
 ## Credits:
 
 * It is a long time that I wanted a tool like this one,

@@ -66,7 +66,6 @@ coverage: ## check code coverage quickly with the default Python
 	$(BROWSER) htmlcov/index.html
 
 docs: ## generate Sphinx HTML documentation, including API docs
-	pandoc --from=markdown --to=rst README.md -o README.rst
 	rm -f docs/visualdiff.rst
 	rm -f docs/modules.rst
 	sphinx-apidoc -o docs/ visualdiff
